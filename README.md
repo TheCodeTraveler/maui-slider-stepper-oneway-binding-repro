@@ -2,7 +2,7 @@
 
 In .NET MAUI, a `Slider` or `Stepper` stops following a `OneWay` binding of `Value` for good once `Minimum` or `Maximum` changes, also through their own binding, or once the user moves the control.
 
-Issue: not filed yet
+Issue: https://github.com/dotnet/maui/issues/42442
 
 ## Run it
 
