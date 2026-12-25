@@ -35,6 +35,7 @@ Run one scenario with `dotnet run -c Release -- bug`. The scenarios are `bug`, `
 - `Slider`: `Maximum` is 100, and the view model's position goes from 40 to 60. `Stepper`: `Maximum` is 500, and the position goes from 200 to 300.
 - `control`: the same controls follow the view model when the range is fixed and the user doesn't touch them. A `Switch` keeps following its `OneWay` binding after the user turned it on.
 - `workaround`: a two-way binding (the default mode) with `Maximum` before `Value`. The view model then needs a setter, and the control writes into it. With `Value` before `Maximum`, a two-way binding can lose the value ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)).
+- [dotnet/maui#42363](https://github.com/dotnet/maui/pull/42363) fixes that two-way case on `net11`, but not this bug. We built `net11` at that merge (fbfacc1): `bug` gives the same wrong results, and the right ones with the suggested fix.
 - User input: the app sets `ISlider.Value`, `IStepper.Value` and `ISwitch.IsOn`, as the platform handlers do.
 - The pages are loaded with `LoadFromXaml`, which stands in for `InitializeComponent()`. The `BindingContext` is set after it. We also ran the `Slider` pages with a bound range as compiled XAML (`XamlC` and `SourceGen`) on 11.0.20, with the same results.
 
