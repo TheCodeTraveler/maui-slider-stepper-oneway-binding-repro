@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [bug, control, workaround, fix]
+        scenario: [bug, control, workaround]
         maui: [10.0.130, 11.0.20]
     steps:
       - name: Checkout code

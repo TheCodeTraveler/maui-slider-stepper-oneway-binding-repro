@@ -2,7 +2,8 @@ using System.Reflection;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Dispatching;
 
-record Case(string Name, string CorrectResult, Func<string> GetActualResult);
+// BugResult is the exact wrong result, so that another wrong result can't pass for the bug
+record Case(string Name, string CorrectResult, Func<string> GetActualResult, string? BugResult = null);
 
 record Scenario(string Name, bool ShowsBug, Case[] Cases);
 
@@ -32,10 +33,10 @@ static class ScenarioRunner
 			Console.WriteLine();
 			Console.WriteLine($"{scenario.Name}: every actual result should be {(scenario.ShowsBug ? "WRONG" : "right")}");
 
-			foreach (var (name, correctResult, getActualResult) in scenario.Cases)
+			foreach (var (name, correctResult, getActualResult, bugResult) in scenario.Cases)
 			{
 				var actualResult = getActualResult();
-				var isAsExpected = actualResult != correctResult == scenario.ShowsBug;
+				var isAsExpected = actualResult == (scenario.ShowsBug ? bugResult : correctResult);
 				isEveryResultAsExpected &= isAsExpected;
 				Console.WriteLine($"  {(isAsExpected ? "ok  " : "FAIL")} {name}");
 				Console.WriteLine($"         expected: {correctResult}");

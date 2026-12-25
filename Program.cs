@@ -1,93 +1,99 @@
+using Microsoft.Maui;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Xaml;
 
 ScenarioRunner.UseInlineDispatcher();
+
+var mediaPlayer = new MediaPlayer(Duration: 100, Position: 40, NextPosition: 60);
+var longMediaPlayer = new MediaPlayer(Duration: 500, Position: 200, NextPosition: 300);
 
 return ScenarioRunner.Run(args,
 [
 	new("bug", ShowsBug: true,
 	[
-		new("Slider, bound Maximum, one-way Value", "value 40, then 60", () => FollowBoundMaximum(RangeControl.Slider(), BindingMode.OneWay, duration: 100, position: 40, nextPosition: 60)),
-		new("Stepper, bound Maximum, one-way Value", "value 200, then 300", () => FollowBoundMaximum(RangeControl.Stepper(), BindingMode.OneWay, duration: 500, position: 200, nextPosition: 300)),
-		new("Slider, fixed range, one-way Value, the user drags to 55", "value 80", () => FollowAfterUserInput(RangeControl.Slider(), BindingMode.OneWay, userValue: 55, isUserInput: true)),
-		new("Stepper, fixed range, one-way Value, the user taps +", "value 80", () => FollowAfterUserInput(RangeControl.Stepper(), BindingMode.OneWay, userValue: 21, isUserInput: true)),
+		new("Slider, Maximum is bound before the one-way Value", "value 40, then 60", () => Follow("""<Slider Maximum="{Binding Duration}" Value="{Binding Position, Mode=OneWay}" />""", mediaPlayer), "value 0, then 0"),
+		new("Slider, Maximum is bound after the one-way Value", "value 40, then 60", () => Follow("""<Slider Value="{Binding Position, Mode=OneWay}" Maximum="{Binding Duration}" />""", mediaPlayer), "value 40, then 40"),
+		new("Slider, Minimum is bound", "value 40, then 60", () => Follow("""<Slider Maximum="100" Minimum="{Binding Start}" Value="{Binding Position, Mode=OneWay}" />""", mediaPlayer), "value 40, then 40"),
+		new("Stepper, Maximum is bound", "value 200, then 300", () => Follow("""<Stepper Maximum="{Binding Duration}" Value="{Binding Position, Mode=OneWay}" />""", longMediaPlayer), "value 0, then 0"),
+		new("Slider, fixed range, the user drags to 55", "value 40, 55, then 60", () => FollowAfterUserInput("""<Slider Maximum="100" Value="{Binding Position, Mode=OneWay}" />""", mediaPlayer, userValue: 55), "value 40, 55, then 55"),
+		new("Stepper, fixed range, the user taps +", "value 200, 201, then 300", () => FollowAfterUserInput("""<Stepper Maximum="500" Value="{Binding Position, Mode=OneWay}" />""", longMediaPlayer, userValue: 201), "value 200, 201, then 201"),
 	]),
 	new("control", ShowsBug: false,
 	[
-		new("Slider, Maximum set before the one-way Value", "value 40, then 60", () => FollowFixedMaximum(RangeControl.Slider(), maximum: 100, position: 40, nextPosition: 60)),
-		new("Stepper, Maximum set before the one-way Value", "value 200, then 300", () => FollowFixedMaximum(RangeControl.Stepper(), maximum: 500, position: 200, nextPosition: 300)),
-		new("Slider, fixed range, one-way Value, no drag", "value 80", () => FollowAfterUserInput(RangeControl.Slider(), BindingMode.OneWay, userValue: 55, isUserInput: false)),
-		new("Stepper, fixed range, one-way Value, no tap", "value 80", () => FollowAfterUserInput(RangeControl.Stepper(), BindingMode.OneWay, userValue: 21, isUserInput: false)),
+		new("Slider, fixed range, no user input", "value 40, then 60", () => Follow("""<Slider Maximum="100" Value="{Binding Position, Mode=OneWay}" />""", mediaPlayer)),
+		new("Stepper, fixed range, no user input", "value 200, then 300", () => Follow("""<Stepper Maximum="500" Value="{Binding Position, Mode=OneWay}" />""", longMediaPlayer)),
+		new("Switch, one-way IsToggled, the user turns it on", "off, on, then off", FollowAfterUserToggles),
 	]),
 	new("workaround", ShowsBug: false,
 	[
-		new("Slider, bound Maximum first, two-way Value", "value 40, then 60", () => FollowBoundMaximum(RangeControl.Slider(), BindingMode.TwoWay, duration: 100, position: 40, nextPosition: 60)),
-		new("Stepper, bound Maximum first, two-way Value", "value 200, then 300", () => FollowBoundMaximum(RangeControl.Stepper(), BindingMode.TwoWay, duration: 500, position: 200, nextPosition: 300)),
-		new("Slider, two-way Value, the user drags to 55", "value 80", () => FollowAfterUserInput(RangeControl.Slider(), BindingMode.TwoWay, userValue: 55, isUserInput: true)),
-		new("Stepper, two-way Value, the user taps +", "value 80", () => FollowAfterUserInput(RangeControl.Stepper(), BindingMode.TwoWay, userValue: 21, isUserInput: true)),
-	]),
-	new("fix", ShowsBug: false,
-	[
-		new("Fixed copy of Slider, bound Maximum, one-way Value", "value 40, then 60", () => FollowBoundMaximum(RangeControl.FixedSlider(), BindingMode.OneWay, duration: 100, position: 40, nextPosition: 60)),
-		new("Fixed copy of Stepper, bound Maximum, one-way Value", "value 200, then 300", () => FollowBoundMaximum(RangeControl.FixedStepper(), BindingMode.OneWay, duration: 500, position: 200, nextPosition: 300)),
-		new("Fixed copy of Slider, the user drags to 55", "value 80", () => FollowAfterUserInput(RangeControl.FixedSlider(), BindingMode.OneWay, userValue: 55, isUserInput: true)),
-		new("Fixed copy of Stepper, the user taps +", "value 80", () => FollowAfterUserInput(RangeControl.FixedStepper(), BindingMode.OneWay, userValue: 21, isUserInput: true)),
-		new("Fixed copy of Slider, the range still limits Value and gives it back", "value 50, then 70", () => ShrinkAndGrowRange(RangeControl.FixedSlider())),
-		new("Fixed copy of Stepper, the range still limits Value and gives it back", "value 50, then 70", () => ShrinkAndGrowRange(RangeControl.FixedStepper())),
+		new("Slider, Maximum is bound before a two-way Value", "value 40, then 60", () => Follow("""<Slider Maximum="{Binding Duration}" Value="{Binding Position}" />""", mediaPlayer)),
+		new("Stepper, Maximum is bound before a two-way Value", "value 200, then 300", () => Follow("""<Stepper Maximum="{Binding Duration}" Value="{Binding Position}" />""", longMediaPlayer)),
+		new("Slider, two-way Value, the user drags to 55", "value 40, 55, then 60", () => FollowAfterUserInput("""<Slider Maximum="100" Value="{Binding Position}" />""", mediaPlayer, userValue: 55)),
+		new("Stepper, two-way Value, the user taps +", "value 200, 201, then 300", () => FollowAfterUserInput("""<Stepper Maximum="500" Value="{Binding Position}" />""", longMediaPlayer, userValue: 201)),
 	]),
 ]);
 
-// Maximum="{Binding Duration}" Value="{Binding Position}", a media player's progress bar
-static string FollowBoundMaximum(RangeControl range, BindingMode mode, double duration, double position, double nextPosition)
+static string Follow(string markup, MediaPlayer player)
 {
-	var player = new Player { Duration = duration, Position = position };
-	range.Control.SetBinding(range.MaximumProperty, new Binding(nameof(Player.Duration)));
-	range.Control.SetBinding(range.ValueProperty, new Binding(nameof(Player.Position), mode));
-	range.Control.BindingContext = player;
-	var firstValue = range.GetValue();
-	player.Position = nextPosition;
-	return FormattableString.Invariant($"value {firstValue}, then {range.GetValue()}");
+	var viewModel = new PlayerViewModel { Duration = player.Duration, Position = player.Position };
+	var range = (IRange)LoadPage(markup, viewModel).Content;
+	var firstValue = range.Value;
+	viewModel.Position = player.NextPosition;
+	return FormattableString.Invariant($"value {firstValue}, then {range.Value}");
 }
 
-static string FollowFixedMaximum(RangeControl range, double maximum, double position, double nextPosition)
+static string FollowAfterUserInput(string markup, MediaPlayer player, double userValue)
 {
-	var player = new Player { Position = position };
-	range.Control.SetValue(range.MaximumProperty, maximum);
-	range.Control.SetBinding(range.ValueProperty, new Binding(nameof(Player.Position), BindingMode.OneWay));
-	range.Control.BindingContext = player;
-	var firstValue = range.GetValue();
-	player.Position = nextPosition;
-	return FormattableString.Invariant($"value {firstValue}, then {range.GetValue()}");
+	var viewModel = new PlayerViewModel { Position = player.Position };
+	var range = (IRange)LoadPage(markup, viewModel).Content;
+	var firstValue = range.Value;
+
+	// What the platform handlers do when the user moves the thumb or taps a button
+	range.Value = userValue;
+	var valueAfterInput = range.Value;
+
+	viewModel.Position = player.NextPosition;
+	return FormattableString.Invariant($"value {firstValue}, {valueAfterInput}, then {range.Value}");
 }
 
-static string FollowAfterUserInput(RangeControl range, BindingMode mode, double userValue, bool isUserInput)
+static string FollowAfterUserToggles()
 {
-	var player = new Player { Position = 20 };
-	range.Control.SetValue(range.MaximumProperty, 100d);
-	range.Control.SetBinding(range.ValueProperty, new Binding(nameof(Player.Position), mode));
-	range.Control.BindingContext = player;
-	if (isUserInput)
-		range.SetValueAsHandler(userValue);
+	var viewModel = new PlayerViewModel();
+	var toggle = (ISwitch)LoadPage("""<Switch IsToggled="{Binding IsPlaying, Mode=OneWay}" />""", viewModel).Content;
+	var firstState = Describe(toggle.IsOn);
 
-	player.Position = 80;
-	return FormattableString.Invariant($"value {range.GetValue()}");
+	// What the platform handlers do when the user turns the switch on
+	toggle.IsOn = true;
+	var stateAfterInput = Describe(toggle.IsOn);
+
+	viewModel.IsPlaying = true;
+	viewModel.IsPlaying = false;
+	return $"{firstState}, {stateAfterInput}, then {Describe(toggle.IsOn)}";
+
+	static string Describe(bool isOn) => isOn ? "on" : "off";
 }
 
-static string ShrinkAndGrowRange(RangeControl range)
+// As in a page's constructor: InitializeComponent(), then BindingContext
+static ContentPage LoadPage(string markup, PlayerViewModel viewModel)
 {
-	var player = new Player { Duration = 100, Position = 70 };
-	range.Control.SetBinding(range.MaximumProperty, new Binding(nameof(Player.Duration)));
-	range.Control.SetBinding(range.ValueProperty, new Binding(nameof(Player.Position), BindingMode.OneWay));
-	range.Control.BindingContext = player;
-	player.Duration = 50;
-	var limitedValue = range.GetValue();
-	player.Duration = 200;
-	return FormattableString.Invariant($"value {limitedValue}, then {range.GetValue()}");
+	var page = new ContentPage().LoadFromXaml($"""
+		<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+			{markup}
+		</ContentPage>
+		""");
+	page.BindingContext = viewModel;
+	return page;
 }
 
-sealed class Player : ViewModel
+sealed record MediaPlayer(double Duration, double Position, double NextPosition);
+
+sealed class PlayerViewModel : ViewModel
 {
 	double duration = 1, position;
+	bool isPlaying;
 
+	public double Start => 10;
 	public double Duration { get => duration; set => Set(ref duration, value); }
 	public double Position { get => position; set => Set(ref position, value); }
+	public bool IsPlaying { get => isPlaying; set => Set(ref isPlaying, value); }
 }
